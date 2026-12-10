@@ -44,6 +44,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   and the shared-cassette pattern used by paired tests (#67).
 
 ### Changed
+- Link to the MCP audit guidance from `CLAUDE.md` and remove the standard Go layout note.
 - Share environment-value parsing between the write and dangerous permission
   gates while preserving the accepted values.
 - Go toolchain directive bumped 1.26.2 -> 1.26.3 (#41).
