@@ -16,6 +16,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   with `go mod tidy -diff` before verification, tests and the existing audit.
 
 ### Added
+- Guide interactive PR reviewers through Contrarian checks in Codex and Claude Code.
 - Cross-link to canonical MCP standards (`consistency-check/docs/standards/`).
 - `CONTRIBUTING.md` (#33).
 - `.golangci.yml` config with a full clear of new findings (GO-004) (#34).
@@ -44,6 +45,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   and the shared-cassette pattern used by paired tests (#67).
 
 ### Changed
+- Link to the MCP audit guidance from `CLAUDE.md` and remove the standard Go layout note.
 - Share environment-value parsing between the write and dangerous permission
   gates while preserving the accepted values.
 - Go toolchain directive bumped 1.26.2 -> 1.26.3 (#41).
