@@ -12,6 +12,18 @@ import (
 	"github.com/millsymills-com/protonmail-mcp/internal/testvcr"
 )
 
+var goFixturePaths = []string{
+	"cmd/protonmail-mcp/run_test.go",
+	"internal/calendar/calendartest_test.go",
+	"internal/credfile/credfile_test.go",
+	"internal/keychain/keychain_test.go",
+	"internal/log/log_test.go",
+	"internal/session/session_test.go",
+	"internal/testvcr/fixtures.go",
+	"internal/tools/calendar_events_cassette_test.go",
+	"internal/tools/keys_test.go",
+}
+
 var softRules = map[string]bool{
 	"stale-cassette": true,
 	"version-drift":  true,
@@ -27,17 +39,23 @@ var pruneDirs = map[string]bool{
 }
 
 func main() {
-	roots := os.Args[1:]
-	if len(roots) == 0 {
-		roots = findCassetteRoots(".")
-	}
-	if len(roots) == 0 {
-		return
-	}
-	findings := testvcr.Scan(roots...)
+	findings := collectFindings(".", os.Args[1:])
 	if classifyExitCode(findings, os.Getenv("STRICT") == "1", os.Stderr) != 0 {
 		os.Exit(1)
 	}
+}
+
+func collectFindings(base string, roots []string) []testvcr.Finding {
+	if len(roots) > 0 {
+		return testvcr.Scan(roots...)
+	}
+	findings := testvcr.Scan(findCassetteRoots(base)...)
+	root, err := os.OpenRoot(base)
+	if err != nil {
+		return append(findings, testvcr.Finding{Path: base, Rule: "read-error"})
+	}
+	defer func() { _ = root.Close() }()
+	return append(findings, testvcr.ScanGoFixtures(root.FS(), goFixturePaths...)...)
 }
 
 // classifyExitCode prints findings to out and returns the process exit code:
@@ -56,7 +74,11 @@ func classifyExitCode(findings []testvcr.Finding, strict bool, out io.Writer) in
 	}
 	hardErr := false
 	for _, f := range findings {
-		_, _ = fmt.Fprintf(out, "%s:%d [%s] %s\n", f.Path, f.Line, f.Rule, f.Hit)
+		_, _ = fmt.Fprintf(out, "%s:%d [%s]", f.Path, f.Line, f.Rule)
+		if f.Hit != "" {
+			_, _ = fmt.Fprintf(out, " %s", f.Hit)
+		}
+		_, _ = fmt.Fprintln(out)
 		if !softRules[f.Rule] {
 			hardErr = true
 		}

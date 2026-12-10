@@ -129,3 +129,73 @@ func TestClassifyExitCodeMixedSoftAndHardAlwaysFails(t *testing.T) {
 		}
 	}
 }
+
+func TestDefaultLintChecksSelectedGoFixtures(t *testing.T) {
+	base := t.TempDir()
+	for _, path := range goFixturePaths {
+		writeLintInput(t, filepath.Join(base, path), "package fixture\n")
+	}
+
+	path := "internal/session/session_test.go"
+	token := "Bearer " + strings.Repeat("x", 20)
+	source := "package fixture\n" +
+		"const armor = \"-----BEGIN PGP PRIVATE KEY BLOCK-----\\nVersion: ProtonMail\"\n" +
+		"const dummy = \"-----BEGIN PGP PRIVATE KEY BLOCK-----\\nVersion: GopenPGP\"\n" +
+		"const bearer = \"" + token + "\"\n" +
+		"const address = \"sample@proton.me\"\n" +
+		"const payload = `{\"AccessToken\": \"sample\"}`\n"
+	writeLintInput(t, filepath.Join(base, path), source)
+	writeLintInput(t, filepath.Join(base, "internal/testvcr/lint_test.go"), source)
+	writeLintInput(t, filepath.Join(base, "internal/unlisted_test.go"), source)
+
+	var out bytes.Buffer
+	if code := classifyExitCode(collectFindings(base, nil), false, &out); code != 1 {
+		t.Fatalf("exit code = %d, want 1", code)
+	}
+	want := path + ":2 [pgp-proton]\n" +
+		path + ":4 [bearer-token]\n" +
+		path + ":5 [proton-email]\n" +
+		path + ":6 [access-token-raw]\n"
+	if out.String() != want {
+		t.Fatal("expected only the selected fixture's paths, lines, and rule names")
+	}
+
+	root := filepath.Join(base, "testdata", "cassettes")
+	writeLintInput(t, filepath.Join(root, "clean.yaml"), "---\n")
+	if findings := collectFindings(base, []string{root}); len(findings) != 0 {
+		t.Fatal("explicit cassette roots should scope the run to those roots")
+	}
+}
+
+func TestDefaultLintFailsWhenGoFixtureCannotBeReadOrParsed(t *testing.T) {
+	base := t.TempDir()
+	for _, path := range goFixturePaths {
+		writeLintInput(t, filepath.Join(base, path), "package fixture\n")
+	}
+
+	missing := "internal/credfile/credfile_test.go"
+	if err := os.Remove(filepath.Join(base, missing)); err != nil {
+		t.Fatal(err)
+	}
+	invalid := "internal/keychain/keychain_test.go"
+	writeLintInput(t, filepath.Join(base, invalid), "package fixture\n\x00")
+
+	var out bytes.Buffer
+	if code := classifyExitCode(collectFindings(base, nil), false, &out); code != 1 {
+		t.Fatalf("exit code = %d, want 1", code)
+	}
+	want := missing + ":0 [read-error]\n" + invalid + ":0 [parse-error]\n"
+	if out.String() != want {
+		t.Fatal("expected only paths and rule names for the unreadable and malformed fixtures")
+	}
+}
+
+func writeLintInput(t *testing.T, path, content string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}

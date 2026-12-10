@@ -15,13 +15,10 @@
 #     addresses. That linter — not GitGuardian — is the real guard here, so
 #     ignoring cassettes does not weaken leak detection.
 #
-#   - The enumerated *.go files below: the cassette linter only scans .yaml
-#     under testdata/cassettes, so it does NOT re-scan these. They are ignored
-#     because their secret-shaped content is trusted-by-inspection dummy
-#     material (gopenpgp keys with "Version: GopenPGP", placeholder passwords,
-#     the public RFC 6238 TOTP seed, synthetic bearer tokens). Anyone adding a
-#     fixture here owns verifying it carries no real secret — GitGuardian will
-#     not catch one on these paths.
+#   - The Go fixtures below: the default lint run checks string literals
+#     in nine of these files using the same patterns. It skips lint_test.go
+#     and scrub_test.go because they deliberately contain positive examples.
+#     Review new fixtures for secrets outside the linter's patterns.
 version: 2
 secret:
   ignored-paths:

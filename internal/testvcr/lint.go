@@ -13,7 +13,7 @@ import (
 // nowFunc is a package-level indirection so tests can freeze time.
 var nowFunc = time.Now
 
-// Finding describes one match of a forbidden pattern inside a cassette file.
+// Finding describes one match of a forbidden pattern inside a linted file.
 type Finding struct {
 	Path string
 	Line int
