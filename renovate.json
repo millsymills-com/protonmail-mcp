@@ -12,10 +12,11 @@
       "schedule": ["before 9am on monday"]
     },
     {
-      "description": "Modules pinned to a pseudo-version (the ProtonMail gluon and go-proton-api commits, emersion/go-ical, and the forked resty replace) would otherwise move to the newest upstream commit every week. Each move is its own pull request, held for approval.",
+      "description": "Modules pinned to a pseudo-version with no newer tag (gluon, go-proton-api, and the forked resty replace) get digest updates to the upstream default branch. A digest has no release date for the 7-day check, which would hold it forever, so the check is off here and each move is its own pull request, held for approval instead. A newer tag on one of them, and any move of the untagged go-ical, comes in the weekly batch like any other release.",
       "matchManagers": ["gomod"],
       "matchUpdateTypes": ["digest"],
       "groupName": null,
+      "minimumReleaseAge": null,
       "dependencyDashboardApproval": true
     },
     {
