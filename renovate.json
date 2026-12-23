@@ -1,0 +1,34 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "timezone": "America/Los_Angeles",
+  "minimumReleaseAge": "7 days",
+  "postUpdateOptions": ["gomodTidy"],
+  "packageRules": [
+    {
+      "description": "One batch a week rather than a trickle of bot pull requests.",
+      "matchManagers": ["gomod"],
+      "groupName": "go dependencies",
+      "schedule": ["before 9am on monday"]
+    },
+    {
+      "description": "Modules pinned to a pseudo-version (the ProtonMail gluon and go-proton-api commits) would otherwise move to the newest upstream commit every week. Each move is its own pull request, held for approval.",
+      "matchManagers": ["gomod"],
+      "matchUpdateTypes": ["digest"],
+      "groupName": null,
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Actions are SHA-pinned with a version comment, which the manager keeps current.",
+      "matchManagers": ["github-actions"],
+      "groupName": "github actions",
+      "schedule": ["before 9am on monday"]
+    },
+    {
+      "description": "A major is a read, not a batch item.",
+      "matchUpdateTypes": ["major"],
+      "groupName": null,
+      "dependencyDashboardApproval": true
+    }
+  ]
+}
