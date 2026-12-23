@@ -12,8 +12,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Require Go 1.26.12 for the November and December 2026 standard-library
   security fixes.
 - Update `golang.org/x/net` to v0.64.0 and its required companion modules
-  to address four HTTP/2 advisories and GO-2026-7052 (ReverseProxy trailers). CI checks canonical module metadata
-  with `go mod tidy -diff` before verification, tests and the existing audit.
+  to address four HTTP/2 advisories and GO-2026-7052 (ReverseProxy
+  trailers). CI checks canonical module metadata with `go mod tidy -diff`
+  before verification, tests and the existing audit.
 
 ### Added
 - Cross-link to canonical MCP standards (`consistency-check/docs/standards/`).
