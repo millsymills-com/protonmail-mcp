@@ -1,0 +1,40 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "timezone": "America/Los_Angeles",
+  "minimumReleaseAge": "7 days",
+  "postUpdateOptions": ["gomodTidy"],
+  "packageRules": [
+    {
+      "description": "One batch a week rather than a trickle of bot pull requests.",
+      "matchManagers": ["gomod"],
+      "groupName": "go dependencies",
+      "schedule": ["before 9am on monday"]
+    },
+    {
+      "description": "Modules pinned to a pseudo-version with no newer tag (gluon, go-proton-api, and the forked resty replace) get digest updates to the upstream default branch. A digest has no release date for the 7-day check, which would hold it forever, so the check is off here and each move is its own pull request, held for approval instead. A newer tag on one of them, and any move of the untagged go-ical, comes in the weekly batch like any other release.",
+      "matchManagers": ["gomod"],
+      "matchUpdateTypes": ["digest"],
+      "groupName": null,
+      "minimumReleaseAge": null,
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Actions are SHA-pinned with a version comment, which the manager keeps current.",
+      "matchManagers": ["github-actions"],
+      "groupName": "github actions",
+      "schedule": ["before 9am on monday"]
+    },
+    {
+      "description": "The dev container image comes from mcr.microsoft.com, which gives Renovate no release dates, so the 7-day age check would hold every update forever. Dependabot never managed it either.",
+      "matchManagers": ["devcontainer"],
+      "enabled": false
+    },
+    {
+      "description": "A major is a read, not a batch item.",
+      "matchUpdateTypes": ["major"],
+      "groupName": null,
+      "dependencyDashboardApproval": true
+    }
+  ]
+}
