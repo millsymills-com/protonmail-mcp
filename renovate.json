@@ -12,7 +12,7 @@
       "schedule": ["before 9am on monday"]
     },
     {
-      "description": "Modules pinned to a pseudo-version (the ProtonMail gluon and go-proton-api commits) would otherwise move to the newest upstream commit every week. Each move is its own pull request, held for approval.",
+      "description": "Modules pinned to a pseudo-version (the ProtonMail gluon and go-proton-api commits, emersion/go-ical, and the forked resty replace) would otherwise move to the newest upstream commit every week. Each move is its own pull request, held for approval.",
       "matchManagers": ["gomod"],
       "matchUpdateTypes": ["digest"],
       "groupName": null,
@@ -23,6 +23,11 @@
       "matchManagers": ["github-actions"],
       "groupName": "github actions",
       "schedule": ["before 9am on monday"]
+    },
+    {
+      "description": "The dev container image comes from mcr.microsoft.com, which gives Renovate no release dates, so the 7-day age check would hold every update forever. Dependabot never managed it either.",
+      "matchManagers": ["devcontainer"],
+      "enabled": false
     },
     {
       "description": "A major is a read, not a batch item.",
